@@ -19,6 +19,7 @@ COMPATIBILITY_MANIFESTS = (
     ".claude-plugin/plugin.json",
     ".codex-plugin/plugin.json",
     ".plugin/plugin.json",
+    ".vibe/plugins/egm/plugin.json",
 )
 MARKETPLACES = (
     ".agents/plugins/marketplace.json",

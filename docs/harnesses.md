@@ -27,6 +27,7 @@ that each copy matches the table below.
 | Codex CLI | `codex plugin marketplace add google/elephant-goldfish-model && codex plugin add egm@egm` |
 | ChatGPT workspace import | Admin > Plugins > Add > Import marketplace, repo URL `https://github.com/google/elephant-goldfish-model`, path `.agents/plugins`; cloud review limits still apply |
 | omp | `omp plugin marketplace add google/elephant-goldfish-model && omp plugin install egm@egm` |
+| Mistral Vibe | `git clone https://github.com/google/elephant-goldfish-model && mkdir -p ~/.vibe/plugins && ln -s "$PWD/elephant-goldfish-model/.vibe/plugins/egm" ~/.vibe/plugins/egm` (see [Mistral Vibe](vibe.md); experimental, not verified) |
 | Muse | `git clone https://github.com/google/elephant-goldfish-model.git && muse plugins install ./elephant-goldfish-model --scope user && muse plugins approve egm` |
 | ZCode | Reported, not independently tested: Settings > Plugin Management > Discover > `+`, enter `google/elephant-goldfish-model` (#368 also mentions the full repository URL; which form ZCode requires is unconfirmed), then Get |
 
@@ -91,6 +92,7 @@ while `agents/` contains reviewer personas. All hosts share the same `skills/`,
 | ChatGPT | `plugin.json`, `.codex-plugin/plugin.json`; `.agents/plugins/marketplace.json` for workspace import | `skills` path | Detect native tools in the current session; general-purpose agent reads the persona |
 | omp | `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` (Claude-compatible fallback) | `skills/` (default) | Personas from `agents/`/`.claude-plugin/agents/` register as native `task` agents |
 | Muse | `.claude-plugin/plugin.json` (Claude-compatible fallback) | `skills/` (default) | 10 adapters import as agents; tool projections unsupported |
+| Mistral Vibe | `.vibe/plugins/egm/plugin.json` (native Agent Plugins 1.0) | Generated copies under `.vibe/plugins/egm/skills/` | 10 generated subagents in `.vibe/plugins/egm/ai.mistral.vibe/agents/` |
 | ZCode | `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` (Claude-compatible fallback, reported) | `skills/` (default) | Reported: 10 agents register as named subagent types; adapter source (`agents/` or `.claude-plugin/agents/`), tool and isolation enforcement unverified |
 
 Persona prompts live in `agents/`, the directory Antigravity
@@ -117,6 +119,7 @@ phrase to its own tool:
 | Codex | Native spawn/wait tools; inspect the available schema | No | Detect at runtime; direct dispatch fallback |
 | ChatGPT | Native spawn/wait tools when exposed by the current Work session | No | Detect at runtime; direct dispatch fallback |
 | omp | `task` tool | Yes | Yes |
+| Mistral Vibe | Native subagent spawn; inspect the available schema | Yes (`egm:<name>`, see [Mistral Vibe](vibe.md#fresh-context-reviewers)) | Detect at runtime; direct dispatch fallback |
 | Muse | Native subagents; inspect the available schema | Named spawn rejected in 1.4.14; general-purpose fallback verified | Detect at runtime; direct dispatch fallback |
 
 Where a harness has no named persona, the skill spawns a general-purpose
@@ -218,6 +221,20 @@ In omp, `skill://` reads are confined to each skill's own folder and reject `..`
 **ZCode** ([#368](https://github.com/google/elephant-goldfish-model/issues/368)) has a reported installation path that has not been independently tested. The reporter tested ZCode 3.17.2 (Linux) with EGM v0.1.1 at commit `5382b17`, which has seven skills; `egm-lite` and the later `.claude-plugin/marketplace.json` metadata changes landed after that commit and are untested on ZCode. According to the report, ZCode reads `.zcode-plugin/plugin.json`, then `.claude-plugin/plugin.json`, then `.codex-plugin/plugin.json`, loads Claude-style marketplaces, expands `${CLAUDE_PLUGIN_ROOT}` in skill content, and copies the whole plugin directory into its cache, which would meet the whole-plugin rule above. #368 attaches no logs, traces, or ZCode documentation for these details. The report says all seven skills register under the `/egm:` namespace and all ten agents (eight reviewer personas, the synthesizer, and the bootstrap orchestrator) register as named subagent types. Still unverified: whether reviewers spawn as named agents or through the generic subagent fallback, parent-turn isolation, host-instruction exclusion (`omitClaudeMd`), read-only tool enforcement, and the end-to-end workflow fixtures.
 
 **Windsurf** (renamed Devin Desktop on 2026-06-02; [#376](https://github.com/google/elephant-goldfish-model/issues/376)) has experimental workspace routing. The rule and workflow files resolve the shared `skills/*/SKILL.md`, `agents/*.md`, and `resources/document_standards/*.md` files directly. They do not copy skill text. Goldfish reviews stop if fresh-context, read-only subagent delegation is unavailable, and reviewers launch on the host's read-only subagent profile. Devin CLI 3000.12.43 runs on 2026-11-10 passed routing, human pauses, read-only reviewers, and parent-marker isolation with every file write denied, so no workflow ran to a final artifact. Devin Desktop and the Devin CLI run the same agent, Devin Local, which replaced Cascade. The Devin Desktop IDE remains untested. The CLI does not list `.windsurf/workflows/` as slash commands; `/egm-*` requests route through the rule. Denying a permission prompt ends the host's turn without a message; send a follow-up message to continue. See the [design](https://github.com/google/elephant-goldfish-model/blob/main/docs/designs/windsurf_support.md#recorded-cli-evidence-2026-11-10) for the evidence.
+
+**Mistral Vibe** (3.2.4) has an experimental native plugin package generated by
+`scripts/sync_vibe.py` into `.vibe/plugins/egm/` (see the
+[design](https://github.com/google/elephant-goldfish-model/blob/main/docs/designs/vibe_support.md)
+and the [Vibe guide](vibe.md)). Offline checks pass: the package loads as a
+native Agent Plugins 1.0 plugin in a trusted project, all nine skills resolve
+through their slash commands, and all ten personas register as named `egm:*`
+subagents whose reviewers refuse file writes (`write_file` and `edit` removed)
+and restrict the POSIX shell to a read-only search allowlist. Not verified:
+end-to-end `/egm-brainstorm`, `/egm-draft`, and `/egm-review` runs,
+parent-turn isolation, host-instruction exclusion, and Windows reviewer shells,
+which do not read the POSIX allowlist. See the
+[harness test record](https://github.com/google/elephant-goldfish-model/blob/main/TESTING.md#harness-test-record)
+for tested surfaces and limits.
 
 See the [harness test record](https://github.com/google/elephant-goldfish-model/blob/main/TESTING.md#harness-test-record) for tested surfaces and limits.
 

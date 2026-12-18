@@ -14,10 +14,11 @@ paths, and report formats. Do not change published artifacts under the same tag.
 ## Prepare a candidate
 
 1. Update `plugin.json` and every host manifest (`.claude-plugin/plugin.json`,
-   `.codex-plugin/plugin.json`, `.cursor-plugin/plugin.json`, and
-   `.plugin/plugin.json`) to the same version in a reviewed PR. Run
+   `.codex-plugin/plugin.json`, `.cursor-plugin/plugin.json`,
+   `.plugin/plugin.json`, and `.vibe/plugins/egm/plugin.json`) to the same
+   version in a reviewed PR. Run
    `python scripts/bump_version.py --tag vMAJOR.MINOR.PATCH` to change all
-   five `version` fields at once. It edits nothing else, and it changes no file
+   six `version` fields at once. It edits nothing else, and it changes no file
    when the tag is malformed or not newer than the current version, or when a
    manifest is malformed or disagrees with the others.
    `scripts/prepare_release.py` rejects a tag when any of them differs.

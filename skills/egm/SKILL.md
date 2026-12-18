@@ -12,6 +12,7 @@ metadata:
 In Codex or ChatGPT, apply [Codex integration](../../docs/codex.md) preflight
 before each phase. Stop and report if unreadable.
 In Claude Code or Cowork, read `${CLAUDE_PLUGIN_ROOT}/docs/claude.md` first.
+In Mistral Vibe, read `../../docs/vibe.md` first.
 
 Help the user move forward without making them learn the skill names. Select
 one existing workflow, read its installed `SKILL.md`, and follow it. Load only
